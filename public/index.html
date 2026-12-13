@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does image resolution matter for thin structures?</title>
+<style>
+:root{color-scheme:light dark;--line:#8884;--accent:#f97316}
+body{font:15px/1.55 system-ui,sans-serif;max-width:1200px;margin:0 auto;padding:20px 16px}
+h1{margin:0 0 4px;font-size:1.7rem}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 18px}
+button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+nav button{border:0;border-bottom:2px solid transparent;border-radius:0}
+nav button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent)}
+#gallery{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+#gallery button{padding:0;overflow:hidden;line-height:0;border-width:3px}
+#gallery button[aria-pressed=true]{border-color:var(--accent)}
+#gallery img{width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figure{margin:0}figcaption{font-weight:600;margin-bottom:4px}
+canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:#000}
+.full{cursor:crosshair;touch-action:manipulation}
+.scroll{overflow-x:auto}table{border-collapse:collapse;margin:8px 0 18px;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:5px 10px;text-align:left;white-space:nowrap}
+svg{margin:4px 0}footer{margin-top:30px;border-top:1px solid var(--line);font-size:13px;opacity:.8}
+@media(max-width:700px){#gallery{grid-template-columns:repeat(4,1fr)}.pair{gap:6px}}
+</style></head><body>
+<h1>Does image resolution matter for thin structures?</h1>
+<div>Solar filament segmentation: the same network trained on <b>native 2048 px</b> crops vs on images <b>downsampled to 512 px</b>. Research in progress.</div>
+<nav role="tablist">
+ <button role="tab" data-tab="demo" aria-selected="true">Demo</button>
+ <button role="tab" data-tab="about" aria-selected="false">About the project</button>
+ <button role="tab" data-tab="results" aria-selected="false">Results</button>
+ <button role="tab" data-tab="models" aria-selected="false">Models and architecture</button>
+</nav>
+<section id="demo">
+ <div id="gallery"></div>
+ <div class="bar"><button class="primary" id="random">Random image</button>
+  <button id="compare" aria-pressed="false">Compare with ground truth</button><span id="note"></span></div>
+ <p id="legend" hidden><b style="color:#00c800">Green</b> = correct, <b style="color:#ff2828">red</b> = predicted but not annotated, <b style="color:#2878ff">blue</b> = annotated but missed.</p>
+ <div class="pair">
+  <figure><figcaption>Native 2048 px</figcaption><canvas class="full" id="full-native" width="1024" height="1024"></canvas></figure>
+  <figure><figcaption>Downsampled 512 px</figcaption><canvas class="full" id="full-resized" width="1024" height="1024"></canvas></figure>
+ </div>
+ <h3>Zoom</h3>
+ <div class="bar"><button id="prev">◀ Previous filament</button><button id="next">Next filament ▶</button>
+  <span>Magnification:</span><button data-size="512" aria-pressed="false">Low</button><button data-size="256" aria-pressed="true">Medium</button><button data-size="128" aria-pressed="false">High</button></div>
+ <p>Click anywhere on either image above to zoom there.</p>
+ <div class="pair">
+  <figure><figcaption>Zoom: native</figcaption><canvas id="zoom-native" width="640" height="640"></canvas></figure>
+  <figure><figcaption>Zoom: 512 px</figcaption><canvas id="zoom-resized" width="640" height="640"></canvas></figure>
+ </div>
+ <div id="numbers"></div>
+</section>
+<section id="about" hidden></section><section id="results" hidden></section><section id="models" hidden></section>
+<footer><p>Images and annotations: <a href="https://doi.org/10.7910/DVN/J6JNVK">MAGFiLO</a> (Ahmadzadeh et al.), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>; resized and overlaid with model outputs here. This work utilizes GONG data from NSO, which is operated by AURA under a cooperative agreement with NSF and with additional financial support from NOAA, NASA, and the USAF. Non-commercial research demo, not for operational space-weather use. <a href="https://github.com/VirensinIITBHU/thin-structure-segmentation-demo">Source on GitHub</a>.</p></footer>
+<script src="app.js"></script>
+</body></html>
