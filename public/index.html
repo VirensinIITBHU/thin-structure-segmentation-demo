@@ -22,7 +22,7 @@ canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:#000
 .full{cursor:crosshair;touch-action:manipulation}
 .scroll{overflow-x:auto}table{border-collapse:collapse;margin:8px 0 18px;font-size:13.5px}
 th,td{border:1px solid var(--line);padding:5px 10px;text-align:left;white-space:nowrap}
-svg{margin:4px 0}footer{margin-top:30px;border-top:1px solid var(--line);font-size:13px;opacity:.8}
+svg{margin:4px 0}pre{overflow-x:auto;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px}td{vertical-align:top}footer{margin-top:30px;border-top:1px solid var(--line);font-size:13px;opacity:.8}
 @media(max-width:700px){#gallery{grid-template-columns:repeat(4,1fr)}.pair{gap:6px}}
 </style></head><body>
 <h1>Does image resolution matter for thin structures?</h1>
@@ -32,6 +32,7 @@ svg{margin:4px 0}footer{margin-top:30px;border-top:1px solid var(--line);font-si
  <button role="tab" data-tab="about" aria-selected="false">About the project</button>
  <button role="tab" data-tab="results" aria-selected="false">Results</button>
  <button role="tab" data-tab="models" aria-selected="false">Models and architecture</button>
+ <button role="tab" data-tab="download" aria-selected="false">Model download</button>
 </nav>
 <section id="demo">
  <div id="gallery"></div>
@@ -53,6 +54,29 @@ svg{margin:4px 0}footer{margin-top:30px;border-top:1px solid var(--line);font-si
  <div id="numbers"></div>
 </section>
 <section id="about" hidden></section><section id="results" hidden></section><section id="models" hidden></section>
+<section id="download" hidden>
+<h3>Download the trained models</h3>
+<p>Both are ResNet34-UNet (24.4M parameters), about 98 MB each, trained on MAGFiLO solar H-alpha images.</p>
+<div class="scroll"><table><tr><th>Model</th><th>Trained on</th><th>Test IoU</th><th>Boundary F1</th><th>Download</th></tr>
+<tr><td>Native</td><td>512 px crops at full 2048 px resolution</td><td>0.533</td><td>0.550</td><td><a href="https://github.com/VirensinIITBHU/thin-structure-segmentation-demo/releases/download/v1.0/resnet34_unet_native2048.pt">resnet34_unet_native2048.pt</a></td></tr>
+<tr><td>Resized</td><td>whole image downsampled to 512 px</td><td>0.534</td><td>0.446</td><td><a href="https://github.com/VirensinIITBHU/thin-structure-segmentation-demo/releases/download/v1.0/resnet34_unet_resized512.pt">resnet34_unet_resized512.pt</a></td></tr></table></div>
+<p>Test scores are preliminary (one training seed) and were computed with flip test-time augmentation, which the script below does not use.
+<a href="https://github.com/VirensinIITBHU/thin-structure-segmentation-demo/releases/download/v1.0/SHA256SUMS.txt">SHA-256 checksums</a>.</p>
+<h3>How to use</h3>
+<p>Needs Python 3.10 or newer. A GPU is optional: on a CPU the native model takes about 10 to 20 s per image.</p>
+<p>1. Get the code from <a href="https://github.com/VirensinIITBHU/thin-structure-segmentation-demo">GitHub</a> and install the requirements.</p>
+<pre>git clone https://github.com/VirensinIITBHU/thin-structure-segmentation-demo.git
+cd thin-structure-segmentation-demo/model
+pip install -r requirements.txt</pre>
+<p>2. Download a model into the same folder.</p>
+<pre>curl -L -O https://github.com/VirensinIITBHU/thin-structure-segmentation-demo/releases/download/v1.0/resnet34_unet_native2048.pt</pre>
+<p>3. Run it on a full-disk H-alpha image. The mask is saved as <code>&lt;name&gt;_mask.png</code>.</p>
+<pre>python predict.py --weights resnet34_unet_native2048.pt sun.jpg</pre>
+<p>For the resized model, add <code>--input-size 512</code>:</p>
+<pre>python predict.py --weights resnet34_unet_resized512.pt --input-size 512 sun.jpg</pre>
+<h3>Terms</h3>
+<p>Weights are released under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> (non-commercial, with credit), matching the training data. Use them for non-commercial research and education only, as the Solar Filament Segmentation Challenge 2026 data rules require. Research use only, not for operational space-weather use.</p>
+</section>
 <footer><p>Images and annotations: <a href="https://doi.org/10.7910/DVN/J6JNVK">MAGFiLO</a> (Ahmadzadeh et al.), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>; resized and overlaid with model outputs here. This work utilizes GONG data from NSO, which is operated by AURA under a cooperative agreement with NSF and with additional financial support from NOAA, NASA, and the USAF. Non-commercial research demo, not for operational space-weather use. <a href="https://github.com/VirensinIITBHU/thin-structure-segmentation-demo">Source on GitHub</a>.</p></footer>
 <script src="app.js"></script>
 </body></html>
